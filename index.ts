@@ -33,11 +33,8 @@ const settings = definePluginSettings({
 
 type PlatformProperties = Record<string, string | boolean>;
 
-// Each profile is spread over the client's real IDENTIFY properties, so only the
-// fields needed to make the claimed platform internally consistent are listed.
-// client_build_number, capabilities, client_launch_id, client_state and
-// native_build_number are intentionally never overridden so the desktop client
-// keeps receiving a READY payload it can consume.
+// Never override client_build_number, capabilities, client_launch_id, client_state
+// or native_build_number: the desktop client needs a READY payload it can consume.
 const PLATFORMS: Record<string, PlatformProperties> = {
     android: {
         os: "Android",
@@ -60,7 +57,6 @@ const PLATFORMS: Record<string, PlatformProperties> = {
         os_version: "18.2",
         browser_user_agent: "Discord-iOS/262205"
     },
-    // The real client is already desktop: nothing to override.
     desktop: {},
     web: {
         os: "Windows",
@@ -110,13 +106,10 @@ const PLATFORMS: Record<string, PlatformProperties> = {
     }
 };
 
-// Platforms whose real clients send a device_vendor_id.
 const VENDOR_ID_PLATFORMS = new Set(["android", "ios", "vr"]);
 
 function getDeviceVendorId(): string {
     if (!settings.store.deviceVendorId) {
-        // Assigning to the settings store persists the value automatically,
-        // so it stays the same across restarts.
         settings.store.deviceVendorId = crypto.randomUUID();
     }
     return settings.store.deviceVendorId;
